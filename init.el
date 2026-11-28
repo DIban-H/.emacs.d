@@ -1,31 +1,5 @@
-;;; -*- lexical-binding: t -*-
-(custom-set-variables
- ;; custom-set-variables was added by Custom.
- ;; If you edit it by hand, you could mess it up, so be careful.
- ;; Your init file should contain only one such instance.
- ;; If there is more than one, they won't work right.
- '(column-number-mode t)
- '(inhibit-startup-screen t)
- '(menu-bar-mode nil)
- '(package-selected-packages
-   '(ace-window cape consult consult-org-roam corfu embark embark-consult
-		f fireplace iedit magit marginalia markdown-mode
-		multiple-cursors org-appear org-bullets org-roam
-		org-roam-ui paredit plantuml-mode rust-mode simpleclip
-		snow vertico wgrep zenburn-theme))
- '(scroll-bar-mode nil)
- '(search-invisible nil)
- '(tool-bar-mode nil)
- '(visible-bell t)
- '(window-divider-mode nil))
-(custom-set-faces
- ;; custom-set-faces was added by Custom.
- ;; If you edit it by hand, you could mess it up, so be careful.
- ;; Your init file should contain only one such instance.
- ;; If there is more than one, they won't work right.
- )
+;; -*- lexical-binding: t; -*-
 
-
 ;;; Package Wonderland
 (require 'package)
 (add-to-list 'package-archives '("melpa" . "https://melpa.org/packages/") t)
@@ -33,13 +7,27 @@
 ;; (package-install-selected-packages)
 ;; (package-upgrade-all)
 
+;;; Directories
 (require 'f)
+(setq emacs-dir (f-full "~/.emacs.d"))
+(setq custom-file (f-join emacs-dir "custom.el"))
+(load custom-file)
+(setq home-dir (f-full "~"))
+
+(setq backup-directory-alist `(("." . ,(f-join emacs-dir ".saves"))))
+(setq orghirn-dir (f-join home-dir "orghirn"))
+(if (not (f-directory? orghirn-dir))
+    (mkdir orghirn-dir))
+(setq assets-rel-dir "./assets/")
+
+;;; Required packages
 (require 'iedit)
 (require 'wgrep)
 (require 'simpleclip)
 (require 'ace-window)
 (require 'yascroll)
 (require 'multiple-cursors)
+(require 'plantuml-mode)
 
 ;;; Apperance
 ;; (dolist (font (x-list-fonts "*"))
@@ -59,16 +47,7 @@
 ;;; Global settings
 (prefer-coding-system 'utf-8)
 (set-default-coding-systems 'utf-8)
-(setq indent-tabs-mode nil)
-
-(setq emacs-dir (f-full default-directory))
-(setq home-dir (f-full "~"))
-
-(setq backup-directory-alist `(("." . ,(f-join emacs-dir ".saves"))))
-(setq orghirn-dir (f-join home-dir "orghirn"))
-(if (not (f-directory? orghirn-dir))
-    (mkdir orghirn-dir))
-(setq assets-dir "./assets/")
+(setq-default indent-tabs-mode nil)
 
 ;; Workaround (https://www.reddit.com/r/emacs/comments/1hayavx/invalid_function_orgelementwithdisabledcache/)
 ;; (setq native-comp-jit-compilation-deny-list '(".*org-element.*"))
@@ -269,12 +248,13 @@
 ;; Org-mouse
 (setq mouse-1-follows-link nil)
 (setq org-mouse-1-follows-link nil)
-(define-key global-map    [mouse-1]
-            #'(lambda (ev)
-                (interactive "e")
-                (mouse-set-point ev)
-                (when (and (string-equal major-mode "org-mode") (my/at-org-link))
-                  (org-link-preview))))
+(defun my/mouse-link-preview (ev)
+  "Toogle link preview by mouse event"
+  (interactive "e")
+  (mouse-set-point ev)
+  (when (and (string-equal major-mode "org-mode") (my/at-org-link))
+    (org-link-preview)))
+(define-key global-map    [mouse-1] #'my/mouse-link-preview)
 (org-defkey org-mouse-map [mouse-2] #'ignore)
 (org-defkey org-mouse-map [down-mouse-2] #'my/org-link-copy-mouse)
 (org-defkey org-mouse-map [mouse-3] #'org-open-at-mouse)
@@ -312,9 +292,9 @@
 
 (defun my/clipboard-insert-picture (identifier)
   (interactive "sIdentifier: ")
-  (if (not (f-directory? assets-dir))
-    (mkdir assets-dir))
-  (let* ((filename (f-join assets-dir (concat  identifier ".png")))
+  (if (not (f-directory? assets-rel-dir))
+    (mkdir assets-rel-dir))
+  (let* ((filename (f-join assets-rel-dir (concat  identifier ".png")))
 	 (command-line (concat "xclip -selection clipboard -t image/png -o > \"" filename "\"")))
     (message command-line)
     (shell-command command-line)
@@ -474,7 +454,6 @@
         ))
 
 ;; PlantUML
-(require 'plantuml-mode)
 (add-to-list 'org-src-lang-modes '("plantuml" . plantuml))
 (plantuml-set-output-type "svg")
 
