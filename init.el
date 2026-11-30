@@ -17,7 +17,7 @@
 ;;; Package Wonderland
 (require 'package)
 (add-to-list 'package-archives '("melpa" . "https://melpa.org/packages/") t)
-;; (package-initialize)
+(package-initialize)
 ;; (package-install-selected-packages)
 ;; (package-upgrade-all)
 
@@ -230,32 +230,34 @@
   "Extract URL from org-mode link and add it to kill ring."
   (interactive)
   (let ((url (my/at-org-link)))
-    (when (url)
+    (when url
       (kill-new url)
       (simpleclip-set-contents (substring-no-properties (car kill-ring)))
       (message "Copied URL."))))
+
+(keymap-set org-mode-map "C-x C-l" #'my/org-link-copy)
+(keymap-global-set "C-c l" #'org-store-link)
+
+;; Org-mouse
+(setq mouse-1-click-follows-link nil)
+(setq org-mouse-1-follows-link nil)
 
 (defun my/org-link-copy-mouse (ev)
   (interactive "e")
   (mouse-set-point ev)
   (my/org-link-copy))
 
-(keymap-set org-mode-map "C-x C-l" #'my/org-link-copy)
-(keymap-global-set "C-c l" #'org-store-link)
-
-;; Org-mouse
-(setq mouse-1-follows-link nil)
-(setq org-mouse-1-follows-link nil)
 (defun my/mouse-link-preview (ev)
   "Toogle link preview by mouse event"
   (interactive "e")
   (mouse-set-point ev)
   (when (and (string-equal major-mode "org-mode") (my/at-org-link))
     (org-link-preview)))
+
 (keymap-set global-map    "<mouse-1>" #'my/mouse-link-preview)
-(org-defkey org-mouse-map "<mouse-2>" #'ignore)
-(org-defkey org-mouse-map "<down-mouse-2>" #'my/org-link-copy-mouse)
-(org-defkey org-mouse-map "<mouse-3>" #'org-open-at-mouse)
+(keymap-set org-mouse-map "<mouse-2>" #'ignore)
+(keymap-set org-mouse-map "<down-mouse-2>" #'my/org-link-copy-mouse)
+(keymap-set org-mouse-map "<mouse-3>" #'org-open-at-mouse)
 
 (org-link-set-parameters "alm"
                          :follow (lambda (label) (browse-url (concat "alm:" label))))
@@ -644,14 +646,14 @@
 (defun my/duplicate-line-up (n)
   "Duplicate the current line up by N lines."
   (interactive "p")
-  (let ((duplicate-line-final-position -1))
-    (duplicate-line n)))
+  (customize-set-value 'duplicate-line-final-position -1)
+  (duplicate-line n))
 
 (defun my/duplicate-line-down (n)
   "Duplicate the current line down by N lines."
   (interactive "p")
-  (let ((duplicate-line-final-position 0))
-    (duplicate-line n)))
+  (customize-set-value 'duplicate-line-final-position 0)
+  (duplicate-line n))
 
 ;;; Custom functions
 (defun my/separate-headings ()
