@@ -9,12 +9,13 @@
 
 ;;; Directories
 (require 'f)
-(setq emacs-dir (f-full "~/.emacs.d"))
+(setq home-dir (f-full "~"))
+(setq emacs-dir (f-join home-dir ".emacs.d"))
 (setq custom-file (f-join emacs-dir "custom.el"))
 (load custom-file)
-(setq home-dir (f-full "~"))
 
 (setq backup-directory-alist `(("." . ,(f-join emacs-dir ".saves"))))
+
 (setq orghirn-dir (f-join home-dir "orghirn"))
 (if (not (f-directory? orghirn-dir))
     (mkdir orghirn-dir))
@@ -48,9 +49,6 @@
 (prefer-coding-system 'utf-8)
 (set-default-coding-systems 'utf-8)
 (setq-default indent-tabs-mode nil)
-
-;; Workaround (https://www.reddit.com/r/emacs/comments/1hayavx/invalid_function_orgelementwithdisabledcache/)
-;; (setq native-comp-jit-compilation-deny-list '(".*org-element.*"))
 
 (defun my/trailing-whitespace-handling ()
   "Ensure empty line at end of buffer"
