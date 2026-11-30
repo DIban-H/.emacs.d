@@ -17,7 +17,7 @@
 ;;; Package Wonderland
 (require 'package)
 (add-to-list 'package-archives '("melpa" . "https://melpa.org/packages/") t)
-(package-initialize)
+;; (package-initialize)
 ;; (package-install-selected-packages)
 ;; (package-upgrade-all)
 
@@ -82,20 +82,20 @@
 (defvar linez-minor-mode-map
   (let ((map (make-sparse-keymap)))
 					; Bewegung
-    ;; (define-key map (kbd "M-s-<up>") #'my/move-line-up)
-    ;; (define-key map (kbd "M-s-<down>") #'my/move-line-down)
+    ;; (keymap-set map "M-s-<up>" #'my/move-line-up)
+    ;; (keymap-set map "M-s-<down>" #'my/move-line-down)
 					; Zeilenmanipulation
-    (define-key map (kbd "C-S-<up>") #'my/duplicate-line-up)
-    (define-key map (kbd "C-S-<down>") #'my/duplicate-line-down)
-    (define-key map (kbd "M-k") #'kill-whole-line)
+    (keymap-set map "C-S-<up>" #'my/duplicate-line-up)
+    (keymap-set map "C-S-<down>" #'my/duplicate-line-down)
+    (keymap-set map "M-k" #'kill-whole-line)
 					; Umlaute
-    (define-key map (kbd "M-;")  #'(lambda() (interactive) (insert "ö")))
-    (define-key map (kbd "M-:")  #'(lambda() (interactive) (insert "Ö")))
-    (define-key map (kbd "M-'")  #'(lambda() (interactive) (insert "ä")))
-    (define-key map (kbd "M-\"") #'(lambda() (interactive) (insert "Ä")))
-    (define-key map (kbd "M-[")  #'(lambda() (interactive) (insert "ü")))
-    (define-key map (kbd "M-{")  #'(lambda() (interactive) (insert "Ü")))
-    (define-key map (kbd "M--")  #'(lambda() (interactive) (insert "ß")))
+    (keymap-set map "M-;"  #'(lambda() (interactive) (insert "ö")))
+    (keymap-set map "M-:"  #'(lambda() (interactive) (insert "Ö")))
+    (keymap-set map "M-'"  #'(lambda() (interactive) (insert "ä")))
+    (keymap-set map "M-\"" #'(lambda() (interactive) (insert "Ä")))
+    (keymap-set map "M-["  #'(lambda() (interactive) (insert "ü")))
+    (keymap-set map "M-{"  #'(lambda() (interactive) (insert "Ü")))
+    (keymap-set map "M--"  #'(lambda() (interactive) (insert "ß")))
     map)
   "linez-minor-mode keymap.")
 
@@ -240,8 +240,8 @@
   (mouse-set-point ev)
   (my/org-link-copy))
 
-(define-key org-mode-map (kbd "C-x C-l") #'my/org-link-copy)
-(global-set-key (kbd "C-c l") #'org-store-link)
+(keymap-set org-mode-map "C-x C-l" #'my/org-link-copy)
+(keymap-global-set "C-c l" #'org-store-link)
 
 ;; Org-mouse
 (setq mouse-1-follows-link nil)
@@ -252,24 +252,24 @@
   (mouse-set-point ev)
   (when (and (string-equal major-mode "org-mode") (my/at-org-link))
     (org-link-preview)))
-(define-key global-map    [mouse-1] #'my/mouse-link-preview)
-(org-defkey org-mouse-map [mouse-2] #'ignore)
-(org-defkey org-mouse-map [down-mouse-2] #'my/org-link-copy-mouse)
-(org-defkey org-mouse-map [mouse-3] #'org-open-at-mouse)
+(keymap-set global-map    "<mouse-1>" #'my/mouse-link-preview)
+(org-defkey org-mouse-map "<mouse-2>" #'ignore)
+(org-defkey org-mouse-map "<down-mouse-2>" #'my/org-link-copy-mouse)
+(org-defkey org-mouse-map "<mouse-3>" #'org-open-at-mouse)
 
 (org-link-set-parameters "alm"
                          :follow (lambda (label) (browse-url (concat "alm:" label))))
 
-(define-key org-mode-map (kbd "M-n") #'org-next-link)
-(define-key org-mode-map (kbd "M-p") #'org-previous-link)
+(keymap-set org-mode-map "M-n" #'org-next-link)
+(keymap-set org-mode-map "M-p" #'org-previous-link)
 
 (setq org-default-notes-file (f-join orghirn-dir "notes.org"))
 (setq org-capture-templates
       '(("t" "Todo" entry (file+headline org-default-notes-file "Schnellnotizen")
          "* TODO %?\n  %U\n  %a")))
 ;; We don't need this file right now
-;; (global-set-key (kbd "C-c c") (lambda () (interactive (org-capture nil "t"))))
-;; (global-set-key (kbd "C-c n n") (lambda() (interactive)(find-file org-default-notes-file)))
+;; (keymap-global-set "C-c c" (lambda () (interactive (org-capture nil "t"))))
+;; (keymap-global-set "C-c n n" (lambda() (interactive)(find-file org-default-notes-file)))
 
 (defun my/create-link-name (str)
   (let ((ending (replace-regexp-in-string "[\?#].*$" "" (replace-regexp-in-string "^.*/" "" str))))
@@ -286,7 +286,7 @@
 	   (t (my/create-link-name link)))))
     (org-insert-link nil link link-name)))
 
-(define-key org-mode-map (kbd "C-c C-x C-l") #'my/clipboard-insert-link)
+(keymap-set org-mode-map "C-c C-x C-l" #'my/clipboard-insert-link)
 
 (defun my/clipboard-insert-picture (identifier)
   (interactive "sIdentifier: ")
@@ -300,7 +300,7 @@
     (newline)
     (insert (concat "[[file:" filename "]]"))))
 
-(define-key org-mode-map (kbd "C-c C-x C-p") #'my/clipboard-insert-picture)
+(keymap-set org-mode-map "C-c C-x C-p" #'my/clipboard-insert-picture)
 
 (defvar my/org-toggle-blocks nil)
 (defun my/org-toggle-blocks ()
@@ -322,11 +322,11 @@
     (org-link-preview-region))
   (setq my/org-toggle-inline-images (not my/org-toggle-inline-images)))
 
-(define-key org-mode-map (kbd "<f5>") #'my/org-toggle-blocks)
-(define-key org-mode-map (kbd "<f6>") #'my/org-toggle-inline-images)
+(keymap-set org-mode-map "<f5>" #'my/org-toggle-blocks)
+(keymap-set org-mode-map "<f6>" #'my/org-toggle-inline-images)
 
-(define-key org-mode-map (kbd "C-c 6") #'(lambda () (interactive) (mark-whole-buffer) (org-sort-entries nil ?o nil nil nil nil)))
-(global-set-key (kbd "<f9>") #'(lambda () (interactive) (org-roam-node-open (org-roam-node-from-title-or-alias "Hirn"))))
+(keymap-set org-mode-map "C-c 6" #'(lambda () (interactive) (mark-whole-buffer) (org-sort-entries nil ?o nil nil nil nil)))
+(keymap-global-set "<f9>" #'(lambda () (interactive) (org-roam-node-open (org-roam-node-from-title-or-alias "Hirn"))))
 
 ;; org-roam
 (setq org-roam-directory orghirn-dir)
@@ -338,25 +338,25 @@
                             "#+title: ${title}\n")
          :unnarrowed t)))
 
-(global-set-key (kbd "C-c n l") #'org-roam-buffer-toggle)
-(global-set-key (kbd "C-c n i") #'org-roam-node-insert)
-(global-set-key (kbd "C-c n c") #'org-roam-capture)
-(global-set-key (kbd "C-c n w") #'org-roam-ui-mode)
-(global-set-key (kbd "C-c n e") #'org-roam-extract-subtree)
+(keymap-global-set "C-c n l" #'org-roam-buffer-toggle)
+(keymap-global-set "C-c n i" #'org-roam-node-insert)
+(keymap-global-set "C-c n c" #'org-roam-capture)
+(keymap-global-set "C-c n w" #'org-roam-ui-mode)
+(keymap-global-set "C-c n e" #'org-roam-extract-subtree)
 
 (org-roam-db-autosync-mode)
 
 ;; Projekt "Tagesknoten"
 (setq org-roam-dailies-directory "tagesknoten/")
 (setq tagesknoten-dir (f-join org-roam-directory org-roam-dailies-directory))
-(global-set-key (kbd "C-c n d") org-roam-dailies-map)
+(keymap-global-set "C-c n d" org-roam-dailies-map)
 
 (setq org-roam-dailies-capture-templates
       '(("d" "default" entry "* TODO %?"
          :target (file+head "%<%Y-%m-%d>-Tagesknoten.org" "#+title: Tagesknoten vom %<%A den %d. %b %Y>\n")
 	 :prepend t)))
 
-(global-set-key (kbd "C-c c") #'org-roam-dailies-capture-today)
+(keymap-global-set "C-c c" #'org-roam-dailies-capture-today)
 
 (defun my/org-roam-dailies-goto-today ()
   "Go to today, or create if non existent."
@@ -387,10 +387,10 @@
       (org-roam-dailies-goto-next-note)
     (my/org-roam-dailies-goto-today)))
 
-(global-set-key (kbd "<f7>") #'my/org-roam-dailies-goto-previous-note)
-(global-set-key (kbd "<f8>") #'my/org-roam-dailies-goto-next-note)
-(global-set-key (kbd "M-<f7>") #'my/org-roam-dailies-goto-today)
-(global-set-key (kbd "M-<f8>") #'my/org-roam-dailies-goto-today)
+(keymap-global-set "<f7>" #'my/org-roam-dailies-goto-previous-note)
+(keymap-global-set "<f8>" #'my/org-roam-dailies-goto-next-note)
+(keymap-global-set "M-<f7>" #'my/org-roam-dailies-goto-today)
+(keymap-global-set "M-<f8>" #'my/org-roam-dailies-goto-today)
 
 (defun my/org-roam-node-find-no-dailies ()
   "Like org-roam-node-find but hies nodes tagged :tagesknoten:"
@@ -401,7 +401,7 @@
    (lambda (node)
      (not (org-roam-dailies--daily-note-p (org-roam-node-file node))))))
 
-(global-set-key (kbd "C-c n f") #'my/org-roam-node-find-no-dailies)
+(keymap-global-set "C-c n f" #'my/org-roam-node-find-no-dailies)
 
 
 (defun my/pred-org-roam-dailies (file)
@@ -434,7 +434,7 @@
           (mapcar #'my/pred-org-roam-dailies (directory-files dir t "\\.org\\'")))))
 
 (setq org-agenda-files (cons orghirn-dir (my/filter-org-roam-dailies tagesknoten-dir "2026-02-04")))
-(global-set-key (kbd "C-c a") #'org-agenda)
+(keymap-global-set "C-c a" #'org-agenda)
 
 (setq org-agenda-prefix-format
       '((agenda . "%-30c%?-30t% s")
@@ -458,7 +458,7 @@
 (setq plantuml-default-exec-mode 'jar)
 (setq plantuml-jar-path (f-join home-dir "plantuml.jar"))
 (setq org-plantuml-jar-path (f-join home-dir "plantuml.jar"))
-(define-key org-mode-map (kbd "C-c i p") #'my/insert-plantuml-block)
+(keymap-set org-mode-map "C-c i p" #'my/insert-plantuml-block)
 
 (defun my/start-checklist ()
   "Starts a new line with org checklist"
@@ -469,37 +469,37 @@
 ;; Deactivate stupid agenda cycle keys
 (eval-after-load 'org
   '(progn
-     (define-key org-mode-map (kbd "C-,") nil)
-     (define-key org-mode-map (kbd "C-'") nil)
-     (define-key org-mode-map (kbd "S-<return>") #'my/start-checklist)
-     (define-key org-mode-map (kbd "C-<up>") #'org-previous-visible-heading)
-     (define-key org-mode-map (kbd "C-<down>") #'org-next-visible-heading)
-     (define-key org-mode-map (kbd "C-<tab>") #'org-cycle)))
+     (keymap-set org-mode-map "C-," nil)
+     (keymap-set org-mode-map "C-'" nil)
+     (keymap-set org-mode-map "S-<return>" #'my/start-checklist)
+     (keymap-set org-mode-map "C-<up>" #'org-previous-visible-heading)
+     (keymap-set org-mode-map "C-<down>" #'org-next-visible-heading)
+     (keymap-set org-mode-map "C-<tab>" #'org-cycle)))
 
-(global-set-key (kbd "C-x ,") (lambda() (interactive)(find-file user-init-file)))
+(keymap-global-set "C-x ," (lambda() (interactive)(find-file user-init-file)))
 
-(global-set-key (kbd "M-o") #'ace-window)
-(global-set-key (kbd "M-i") #'iedit-mode) ; When in iedit-mode: C-' | region M-i
-(global-set-key (kbd "C-;") #'comment-line)
-(global-set-key (kbd "C-c s") #'my/separate-headings)
-(global-set-key (kbd "M-\\") #'my/kill-whitespace)
-(global-set-key (kbd "C-c d") #'my/browse-file-directory)
+(keymap-global-set "M-o" #'ace-window)
+(keymap-global-set "M-i" #'iedit-mode) ; When in iedit-mode: C-' | region M-i
+(keymap-global-set "C-;" #'comment-line)
+(keymap-global-set "C-c s" #'my/separate-headings)
+(keymap-global-set "M-\\" #'my/kill-whitespace)
+(keymap-global-set "C-c d" #'my/browse-file-directory)
 
-(global-set-key (kbd "C-S-n") #'(lambda() (interactive)(next-line 10)))
-(global-set-key (kbd "C-S-p") #'(lambda() (interactive)(previous-line 10)))
+(keymap-global-set "C-S-n" #'(lambda() (interactive)(next-line 10)))
+(keymap-global-set "C-S-p" #'(lambda() (interactive)(previous-line 10)))
 
-(global-set-key (kbd "C-c b") #'my/add-outer-box)
-(global-set-key (kbd "C-c m l") #'display-line-numbers-mode)
-(global-set-key (kbd "C-c m w") #'whitespace-mode)
+(keymap-global-set "C-c b" #'my/add-outer-box)
+(keymap-global-set "C-c m l" #'display-line-numbers-mode)
+(keymap-global-set "C-c m w" #'whitespace-mode)
 
 ;; avy
-(define-key global-map (kbd "M-j") #'avy-goto-char-timer)
+(keymap-set global-map "M-j" #'avy-goto-char-timer)
 
 ;; multiple-cursor
-(global-set-key (kbd "C-S-c C-S-c") 'mc/edit-lines)
-(global-set-key (kbd "C->") 'mc/mark-next-like-this)
-(global-set-key (kbd "C-<") 'mc/mark-previous-like-this)
-(global-set-key (kbd "C-c C-<") 'mc/mark-all-like-this)
+(keymap-global-set "C-S-c C-S-c" 'mc/edit-lines)
+(keymap-global-set "C->" 'mc/mark-next-like-this)
+(keymap-global-set "C-<" 'mc/mark-previous-like-this)
+(keymap-global-set "C-c C-<" 'mc/mark-all-like-this)
 
 ;; Minad/Iceberg stack https://lambdaland.org/posts/2024-05-30_top_emacs_packages/
 ;; Vertico + Consult + Orderless + Marginalia + Corfu + Cape + Embark
@@ -514,8 +514,8 @@
   )
 
 ;; consult
-(define-key global-map (kbd "C-x b") #'consult-buffer)
-(define-key global-map (kbd "C-c r") #'consult-ripgrep)
+(keymap-set global-map "C-x b" #'consult-buffer)
+(keymap-set global-map "C-c r" #'consult-ripgrep)
 
 (use-package consult-org-roam
    :ensure t
@@ -641,33 +641,17 @@
   (interactive "p")
   (my/move-line (if (null n) 1 n)))
 
-(defun my/duplicate-line (n)
-  "Duplicate the current line up or down by N lines."
-  (interactive "p")
-  (let ((col   (current-column))
-	(start (progn (beginning-of-line) (point)))
-	(end   (progn (end-of-line) (point))))
-    (if (eobp) (insert-char ?\n) (forward-char))
-    (setq end (point))
-    (let ((line-text (delete-and-extract-region start end)))
-      (insert line-text)
-      (dotimes (i (abs n))
-	(when (< n 0) (forward-line -1))
-	(insert line-text))
-      ;; restore point to original column in moved line
-      (forward-line -1)
-      (forward-char col))))
-
 (defun my/duplicate-line-up (n)
   "Duplicate the current line up by N lines."
   (interactive "p")
-  (my/duplicate-line (if (null n) -1 (- n))))
+  (let ((duplicate-line-final-position -1))
+    (duplicate-line n)))
 
 (defun my/duplicate-line-down (n)
   "Duplicate the current line down by N lines."
   (interactive "p")
-  (my/duplicate-line (if (null n) 1 n)))
-
+  (let ((duplicate-line-final-position 0))
+    (duplicate-line n)))
 
 ;;; Custom functions
 (defun my/separate-headings ()
@@ -753,7 +737,7 @@
      ((string-match-p (regexp-quote "rs") filetype)
       (async-shell-command (format "cargo run"))))))
 
-(global-set-key (kbd "C-c C-r") #'my/code-executor)
+(keymap-global-set "C-c C-r" #'my/code-executor)
 
 (defun display-prefix (arg)
   "Display the value of the raw prefix arg."
@@ -769,7 +753,7 @@
   (sleep-for 2)
   (call-interactively #'magit-commit-create))
 
-(global-set-key (kbd "C-c v") #'my/magit-full-commit)
+(keymap-global-set "C-c v" #'my/magit-full-commit)
 
 ;; Insert files
 (defun my/insert-files-of-folder (dir)
@@ -788,5 +772,4 @@
 (add-to-list 'command-switch-alist '("-orghirn" . my/orghirn-fn))
 
 ;; TODO
-;; change to more modern 'keymap' functions
 
