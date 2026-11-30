@@ -1,25 +1,25 @@
 ;; -*- lexical-binding: t; -*-
 
-;;; Package Wonderland
-(require 'package)
-(add-to-list 'package-archives '("melpa" . "https://melpa.org/packages/") t)
-(package-initialize)
-;; (package-install-selected-packages)
-;; (package-upgrade-all)
-
 ;;; Directories
 (require 'f)
 (setq home-dir (f-full "~"))
 (setq emacs-dir (f-join home-dir ".emacs.d"))
 (setq custom-file (f-join emacs-dir "custom.el"))
 (load custom-file)
-
 (setq backup-directory-alist `(("." . ,(f-join emacs-dir ".saves"))))
 
 (setq orghirn-dir (f-join home-dir "orghirn"))
 (if (not (f-directory? orghirn-dir))
     (mkdir orghirn-dir))
+
 (setq assets-rel-dir "./assets/")
+
+;;; Package Wonderland
+(require 'package)
+(add-to-list 'package-archives '("melpa" . "https://melpa.org/packages/") t)
+(package-initialize)
+;; (package-install-selected-packages)
+;; (package-upgrade-all)
 
 ;;; Required packages
 (require 'iedit)
@@ -495,7 +495,7 @@
 ;; avy
 (define-key global-map (kbd "M-j") #'avy-goto-char-timer)
 
-;;ltiple-cursor
+;; multiple-cursor
 (global-set-key (kbd "C-S-c C-S-c") 'mc/edit-lines)
 (global-set-key (kbd "C->") 'mc/mark-next-like-this)
 (global-set-key (kbd "C-<") 'mc/mark-previous-like-this)
