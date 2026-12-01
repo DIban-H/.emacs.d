@@ -35,8 +35,7 @@
 ;;   (insert (format "%s\n" font)))
 (cond
  ((eq system-type 'windows-nt) (set-frame-font "Cousine 11" nil t))
- ((eq system-type 'gnu/linux)  (set-frame-font "-GOOG-Cousine-regular-normal-normal-*-19-*-*-*-m-0-iso10646-1" nil t))
- )
+ ((eq system-type 'gnu/linux)  (set-frame-font "-GOOG-Cousine-regular-normal-normal-*-19-*-*-*-m-0-iso10646-1" nil t)))
 (add-hook 'text-mode-hook 'visual-line-mode)
 (global-yascroll-bar-mode 1)
 
@@ -49,6 +48,7 @@
 (prefer-coding-system 'utf-8)
 (set-default-coding-systems 'utf-8)
 (setq-default indent-tabs-mode nil)
+(setq confirm-kill-emacs 'y-or-n-p)
 
 (defun my/trailing-whitespace-handling ()
   "Ensure empty line at end of buffer"
@@ -295,7 +295,10 @@
   (if (not (f-directory? assets-rel-dir))
     (mkdir assets-rel-dir))
   (let* ((filename (f-join assets-rel-dir (concat  identifier ".png")))
-	 (command-line (concat "xclip -selection clipboard -t image/png -o > \"" filename "\"")))
+	 (command-line
+          (cond
+           ((eq system-type 'gnu/linux) (concat "xclip -selection clipboard -t image/png -o > \"" filename "\""))
+           ((eq system-type 'windows-nt) "TODO"))))
     (message command-line)
     (shell-command command-line)
     (insert (concat "#+NAME: fig:" identifier))
