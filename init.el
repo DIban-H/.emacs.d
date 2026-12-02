@@ -262,9 +262,6 @@
 (org-link-set-parameters "alm"
                          :follow (lambda (label) (browse-url (concat "alm:" label))))
 
-(keymap-set org-mode-map "M-n" #'org-next-link)
-(keymap-set org-mode-map "M-p" #'org-previous-link)
-
 (setq org-default-notes-file (f-join orghirn-dir "notes.org"))
 (setq org-capture-templates
       '(("t" "Todo" entry (file+headline org-default-notes-file "Schnellnotizen")
@@ -465,21 +462,25 @@
 (setq org-plantuml-jar-path (f-join home-dir "plantuml.jar"))
 (keymap-set org-mode-map "C-c i p" #'my/insert-plantuml-block)
 
-(defun my/start-checklist ()
+(defun my/insert-checklist-next-line ()
   "Starts a new line with org checklist"
   (interactive "*")
+  (end-of-line)
   (org-return)
-  (insert "- [ ] "))
+  (insert "- [ ] ")) ; ; TODO: Falsche Einrückung
 
 ;; Deactivate stupid agenda cycle keys
 (eval-after-load 'org
   '(progn
      (keymap-set org-mode-map "C-," nil)
      (keymap-set org-mode-map "C-'" nil)
-     (keymap-set org-mode-map "S-<return>" #'my/start-checklist)
+     (keymap-set org-mode-map "S-<return>" #'my/insert-checklist-next-line)
      (keymap-set org-mode-map "C-<up>" #'org-previous-visible-heading)
      (keymap-set org-mode-map "C-<down>" #'org-next-visible-heading)
-     (keymap-set org-mode-map "C-<tab>" #'org-cycle)))
+     (keymap-set org-mode-map "C-<tab>" #'org-cycle)
+     (keymap-set org-mode-map "M-n" #'org-next-link)
+     (keymap-set org-mode-map "M-p" #'org-previous-link)
+     (keymap-set org-mode-map "<end>" #'(lambda () (interactive) (org-end-of-subtree)))))
 
 (keymap-global-set "C-x ," (lambda() (interactive)(find-file user-init-file)))
 
@@ -498,13 +499,17 @@
 (keymap-global-set "C-c m w" #'whitespace-mode)
 
 ;; avy
-(keymap-set global-map "M-j" #'avy-goto-char-timer)
+(use-package avy
+  :ensure t
+  :custom
+  (avy-timeout-seconds 0.4)
+  :bind
+  ("M-j" . #'avy-goto-char-timer))
 
 ;; multiple-cursor
 (keymap-global-set "C-S-c C-S-c" 'mc/edit-lines)
 (keymap-global-set "C->" 'mc/mark-next-like-this)
 (keymap-global-set "C-<" 'mc/mark-previous-like-this)
-(keymap-global-set "C-c C-<" 'mc/mark-all-like-this)
 
 ;; Minad/Iceberg stack https://lambdaland.org/posts/2024-05-30_top_emacs_packages/
 ;; Vertico + Consult + Orderless + Marginalia + Corfu + Cape + Embark
@@ -535,9 +540,9 @@
     :preview-key "M-.")
    (consult-org-roam-mode 1)
    :bind
-   ("C-c n b" . consult-org-roam-backlinks)
-   ("C-c n l" . consult-org-roam-forward-links)
-   ("C-c n r" . consult-org-roam-search))
+   ("C-c n b" . #'consult-org-roam-backlinks)
+   ("C-c n l" . #'consult-org-roam-forward-links)
+   ("C-c n r" . #'consult-org-roam-search))
 
 ;; orderless
 (use-package orderless

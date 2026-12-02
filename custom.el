@@ -9,10 +9,10 @@
  '(menu-bar-mode nil)
  '(package-selected-packages
    '(ace-window cape consult consult-org-roam corfu embark embark-consult
-		f fireplace iedit magit marginalia markdown-mode
-		multiple-cursors org-appear org-bullets org-roam
-		org-roam-ui paredit plantuml-mode rust-mode simpleclip
-		snow vertico wgrep zenburn-theme))
+                f fireplace iedit magit marginalia markdown-mode
+                multiple-cursors org-appear org-bullets org-roam
+                org-roam-ui paredit plantuml-mode rust-mode simpleclip
+                snow vertico wgrep zenburn-theme))
  '(scroll-bar-mode nil)
  '(search-invisible nil)
  '(tool-bar-mode nil)
