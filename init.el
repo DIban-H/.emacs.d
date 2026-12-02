@@ -482,24 +482,23 @@
         (beginning-of-line))
     (org-previous-visible-heading 1)))
 
-(defun my/org-down-element ()
+(defun my/org-backward-heading ()
   "Go down to the next item level in list."
   (interactive)
-  (if (org-at-item-p)
-      ;(goto-char (caadr (org-list-struct)))
-      (next-line)
-    (org-down-element))) ;; ZUTUN
+  (if (org-at-heading-p)
+      (org-backward-heading-same-level 1)
+    (org-previous-visible-heading 1))) ;; ZUTUN
 
 ;; Deactivate stupid agenda cycle keys
 (eval-after-load 'org
   '(progn
      (keymap-set org-mode-map "C-," nil)
      (keymap-set org-mode-map "C-'" nil)
-     ;; Heading movement
      (keymap-set org-mode-map "S-<return>" #'my/insert-checklist-next-line)
+     ;; Heading movement
      (keymap-set org-mode-map "C-<up>" #'org-previous-visible-heading)
      (keymap-set org-mode-map "C-<down>" #'org-next-visible-heading)
-     (keymap-set org-mode-map "C-M-<up>" #'org-backward-heading-same-level)
+     (keymap-set org-mode-map "C-M-<up>" #'my/org-backward-heading)
      (keymap-set org-mode-map "C-M-<down>" #'org-forward-heading-same-level)
      (keymap-set org-mode-map "C-M-<right>" #'org-down-element)
      (keymap-set org-mode-map "C-M-<left>" #'org-up-element)
@@ -507,11 +506,6 @@
      (keymap-set org-mode-map "C-<tab>" #'org-cycle)
      (keymap-set org-mode-map "<home>" #'my/org-backwards-up)
      (keymap-set org-mode-map "<end>" #'(lambda () (interactive) (org-end-of-subtree)))
-     ;; Item list movement
-     (keymap-set org-mode-map "C-M-n" #'org-next-item)
-     (keymap-set org-mode-map "C-M-p" #'org-previous-item)
-     (keymap-set org-mode-map "C-M-u" #'org-up-element)
-     (keymap-set org-mode-map "C-M-d" #'my/org-down-element)
      ;; Link movement
      (keymap-set org-mode-map "M-n" #'org-next-link)
      (keymap-set org-mode-map "M-p" #'org-previous-link)))
