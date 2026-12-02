@@ -466,8 +466,21 @@
   "Starts a new line with org checklist"
   (interactive "*")
   (end-of-line)
-  (org-return)
-  (insert "- [ ] ")) ; ; TODO: Falsche Einrückung
+  (cond
+   ((org-at-heading-p)
+    (org-return)
+    (insert "- [ ] "))
+   ((org-at-item-p)
+    (org-insert-todo-heading 1))))
+
+(defun my/org-backwards-up ()
+  "Go backwards to previous heading, or - if already at heading - upwards."
+  (interactive)
+  (if (org-at-heading-p)
+      (if (bolp)
+          (org-up-heading 1)
+        (beginning-of-line))
+    (org-previous-visible-heading 1)))
 
 ;; Deactivate stupid agenda cycle keys
 (eval-after-load 'org
@@ -476,10 +489,17 @@
      (keymap-set org-mode-map "C-'" nil)
      (keymap-set org-mode-map "S-<return>" #'my/insert-checklist-next-line)
      (keymap-set org-mode-map "C-<up>" #'org-previous-visible-heading)
+     (keymap-set org-mode-map "C-M-<up>" #'org-backward-heading-same-level)
      (keymap-set org-mode-map "C-<down>" #'org-next-visible-heading)
+     (keymap-set org-mode-map "C-M-<down>" #'org-forward-heading-same-level)
      (keymap-set org-mode-map "C-<tab>" #'org-cycle)
+     (keymap-set org-mode-map "C-M-n" #'org-next-item)
+     (keymap-set org-mode-map "C-M-p" #'org-previous-item)
+     (keymap-set org-mode-map "C-M-u" #'org-up-element)
+     (keymap-set org-mode-map "C-M-d" #'org-down-element)
      (keymap-set org-mode-map "M-n" #'org-next-link)
      (keymap-set org-mode-map "M-p" #'org-previous-link)
+     (keymap-set org-mode-map "<home>" #'my/org-backwards-up)
      (keymap-set org-mode-map "<end>" #'(lambda () (interactive) (org-end-of-subtree)))))
 
 (keymap-global-set "C-x ," (lambda() (interactive)(find-file user-init-file)))
@@ -781,5 +801,5 @@
 ;; CLI parsing
 (add-to-list 'command-switch-alist '("-orghirn" . my/orghirn-fn))
 
-;; TODO
+;; ZUTUN
 
