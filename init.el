@@ -89,13 +89,13 @@
     (keymap-set map "C-S-<down>" #'my/duplicate-line-down)
     (keymap-set map "M-k" #'kill-whole-line)
 					; Umlaute
-    (keymap-set map "M-;"  #'(lambda() (interactive) (insert "ö")))
-    (keymap-set map "M-:"  #'(lambda() (interactive) (insert "Ö")))
-    (keymap-set map "M-'"  #'(lambda() (interactive) (insert "ä")))
-    (keymap-set map "M-\"" #'(lambda() (interactive) (insert "Ä")))
-    (keymap-set map "M-["  #'(lambda() (interactive) (insert "ü")))
-    (keymap-set map "M-{"  #'(lambda() (interactive) (insert "Ü")))
-    (keymap-set map "M--"  #'(lambda() (interactive) (insert "ß")))
+    (keymap-set map "M-;"  (lambda() (interactive) (insert "ö")))
+    (keymap-set map "M-:"  (lambda() (interactive) (insert "Ö")))
+    (keymap-set map "M-'"  (lambda() (interactive) (insert "ä")))
+    (keymap-set map "M-\"" (lambda() (interactive) (insert "Ä")))
+    (keymap-set map "M-["  (lambda() (interactive) (insert "ü")))
+    (keymap-set map "M-{"  (lambda() (interactive) (insert "Ü")))
+    (keymap-set map "M--"  (lambda() (interactive) (insert "ß")))
     map)
   "linez-minor-mode keymap.")
 
@@ -327,8 +327,8 @@
 (keymap-set org-mode-map "<f5>" #'my/org-toggle-blocks)
 (keymap-set org-mode-map "<f6>" #'my/org-toggle-inline-images)
 
-(keymap-set org-mode-map "C-c 6" #'(lambda () (interactive) (mark-whole-buffer) (org-sort-entries nil ?o nil nil nil nil)))
-(keymap-global-set "<f9>" #'(lambda () (interactive) (org-roam-node-open (org-roam-node-from-title-or-alias "Hirn"))))
+(keymap-set org-mode-map "C-c 6" (lambda () (interactive) (mark-whole-buffer) (org-sort-entries nil ?o nil nil nil nil)))
+(keymap-global-set "<f9>" (lambda () (interactive) (org-roam-node-open (org-roam-node-from-title-or-alias "Hirn"))))
 
 ;; org-roam
 (setq org-roam-directory orghirn-dir)
@@ -501,25 +501,26 @@
         (org-down-element)))))
 
 ;; Deactivate stupid agenda cycle keys
-(eval-after-load 'org
-  '(progn
-     (keymap-set org-mode-map "C-," nil)
-     (keymap-set org-mode-map "C-'" nil)
-     (keymap-set org-mode-map "S-<return>" #'my/insert-checklist-next-line)
-     ;; Heading movement
-     (keymap-set org-mode-map "C-<up>" #'org-previous-visible-heading)
-     (keymap-set org-mode-map "C-<down>" #'org-next-visible-heading)
-     (keymap-set org-mode-map "C-M-<up>" #'my/org-backward-heading)
-     (keymap-set org-mode-map "C-M-<down>" #'org-forward-heading-same-level)
-     (keymap-set org-mode-map "C-M-<right>" #'my/org-down-heading)
-     (keymap-set org-mode-map "C-M-<left>" #'org-up-element)
+(with-eval-after-load 'org
+  (keymap-set org-mode-map "C-," nil)
+  (keymap-set org-mode-map "C-'" nil)
+  (keymap-set org-mode-map "S-<return>" #'my/insert-checklist-next-line)
+  ;; Heading movement
 
-     (keymap-set org-mode-map "C-<tab>" #'org-cycle)
-     (keymap-set org-mode-map "<home>" #'my/org-backwards-up)
-     (keymap-set org-mode-map "<end>" #'(lambda () (interactive) (org-end-of-subtree)))
-     ;; Link movement
-     (keymap-set org-mode-map "M-n" #'org-next-link)
-     (keymap-set org-mode-map "M-p" #'org-previous-link)))
+  (keymap-set org-mode-map "C-<up>" #'org-previous-visible-heading)
+  (keymap-set org-mode-map "C-<down>" #'org-next-visible-heading)
+  (keymap-set org-mode-map "C-M-<up>" #'my/org-backward-heading)
+  (keymap-set org-mode-map "C-M-<down>" #'org-forward-heading-same-level)
+  (keymap-set org-mode-map "C-M-<right>" #'my/org-down-heading)
+  (keymap-set org-mode-map "C-M-<left>" #'org-up-element)
+
+  (keymap-set org-mode-map "C-<tab>" #'org-cycle)
+  (keymap-set org-mode-map "<home>" #'my/org-backwards-up)
+  (keymap-set org-mode-map "<end>" (lambda () (interactive) (org-end-of-subtree)))
+  ;; Link movement
+
+  (keymap-set org-mode-map "M-n" #'org-next-link)
+  (keymap-set org-mode-map "M-p" #'org-previous-link))
 
 (keymap-global-set "C-x ," (lambda() (interactive)(find-file user-init-file)))
 
@@ -530,8 +531,8 @@
 (keymap-global-set "M-\\" #'my/kill-whitespace)
 (keymap-global-set "C-c d" #'my/browse-file-directory)
 
-(keymap-global-set "C-S-n" #'(lambda() (interactive)(next-line 10)))
-(keymap-global-set "C-S-p" #'(lambda() (interactive)(previous-line 10)))
+(keymap-global-set "C-S-n" (lambda() (interactive)(next-line 10)))
+(keymap-global-set "C-S-p" (lambda() (interactive)(previous-line 10)))
 
 (keymap-global-set "C-c b" #'my/add-outer-box)
 (keymap-global-set "C-c m l" #'display-line-numbers-mode)
@@ -807,7 +808,7 @@
 ;; Insert files
 (defun my/insert-files-of-folder (dir)
   (interactive "D")
-  (mapc #'(lambda (path)
+  (mapc (lambda (path)
 	    (if (f-file? path)
 		(insert-file-contents path)))
 	(directory-files dir t)))
