@@ -487,16 +487,16 @@
   (interactive)
   (if (org-at-heading-p)
       (org-backward-heading-same-level 1)
-    (org-previous-visible-heading 1))) ;; ZUTUN
+    (org-previous-visible-heading 1)))
 
-(defun my/org-down-heading ()
+(defun my/org-down-element ()
   "Go down a level of heading."
   (interactive)
   (let ((level (or (org-current-level) 0)))
     (org-down-element)
     (unless (org-at-heading-p)
       (org-next-visible-heading 1)
-      (when (= level (or (org-current-level) 0))
+      (when (>= level (or (org-current-level) 0))
         (org-previous-visible-heading 1)
         (org-down-element)))))
 
@@ -511,7 +511,7 @@
   (keymap-set org-mode-map "C-<down>" #'org-next-visible-heading)
   (keymap-set org-mode-map "C-M-<up>" #'my/org-backward-heading)
   (keymap-set org-mode-map "C-M-<down>" #'org-forward-heading-same-level)
-  (keymap-set org-mode-map "C-M-<right>" #'my/org-down-heading)
+  (keymap-set org-mode-map "C-M-<right>" #'my/org-down-element)
   (keymap-set org-mode-map "C-M-<left>" #'org-up-element)
 
   (keymap-set org-mode-map "C-<tab>" #'org-cycle)
