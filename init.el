@@ -1,6 +1,6 @@
 ;; -*- lexical-binding: t; -*-
 
-;;; Directories
+;;; Directory definitions
 (require 'f)
 (setq home-dir (f-full "~"))
 (setq emacs-dir (f-join home-dir ".emacs.d"))
@@ -14,14 +14,14 @@
 
 (setq assets-rel-dir "./assets/")
 
-;;; Package Wonderland
+;;; Package wonderland
 (require 'package)
 (add-to-list 'package-archives '("melpa" . "https://melpa.org/packages/") t)
 (package-initialize)
 ;; (package-install-selected-packages)
 ;; (package-upgrade-all)
 
-;;; Required packages
+;;; Required features
 (require 'iedit)
 (require 'wgrep)
 (require 'simpleclip)
@@ -49,29 +49,6 @@
 (set-default-coding-systems 'utf-8)
 (setq-default indent-tabs-mode nil)
 (setq confirm-kill-emacs 'y-or-n-p)
-
-(defun my/trailing-whitespace-handling ()
-  "Ensure empty line at end of buffer"
-  (interactive)
-  (save-mark-and-excursion
-    (save-window-excursion
-      (save-restriction
-        (save-match-data
-          (delete-trailing-whitespace)
-          (end-of-buffer)
-          (if (eq ?\n (char-before))
-              (progn
-                (backward-char)
-                (unless (eq ?\n (char-before))
-                  (insert-char ?\n)))
-            (insert-char ?\n 2)))))))
-
-(defun my/write-file-hook ()
-  "Personal hook for writing files"
-  (interactive)
-  (when (and (buffer-file-name) (org-roam-dailies--daily-note-p))
-    (my/separate-headings))
-  (my/trailing-whitespace-handling))
 
 (add-hook 'write-file-hooks #'my/write-file-hook)
 (put 'narrow-to-region 'disabled nil)
@@ -106,18 +83,40 @@
 
 (linez-minor-mode t)
 
-;; dired
-					; https://www.jamescherti.com/emacs-dired-configuration/
-(setq dired-listing-switches "-lhD")
-(setq dired-kill-when-opening-new-dired-buffer t)
-(setq dired-movement-style 'cycle-files)
-(setq dired-auto-revert-buffer 'dired-directory-changed-p)
-(setq dired-vc-rename-file t)
-(setq dired-deletion-confirmer 'y-or-n-p
-      dired-recursive-deletes 'top
-      dired-clean-confirm-killing-deleted-buffers nil)
-(setq dired-recursive-copies 'always
-      dired-create-destination-dirs 'ask)
+;; Deactivate stupid agenda cycle keys
+(with-eval-after-load 'org
+  (keymap-set org-mode-map "C-," nil)
+  (keymap-set org-mode-map "C-'" nil)
+  (keymap-set org-mode-map "S-<return>" #'my/insert-checklist-next-line)
+  ;; Heading movement
+  (keymap-set org-mode-map "C-<up>" #'org-previous-visible-heading)
+  (keymap-set org-mode-map "C-<down>" #'org-next-visible-heading)
+  (keymap-set org-mode-map "C-M-<up>" #'my/org-backward-heading)
+  (keymap-set org-mode-map "C-M-<down>" #'org-forward-heading-same-level)
+  (keymap-set org-mode-map "C-M-<right>" #'my/org-down-element)
+  (keymap-set org-mode-map "C-M-<left>" #'org-up-element)
+  (keymap-set org-mode-map "C-<tab>" #'org-cycle)
+  (keymap-set org-mode-map "<home>" #'my/org-backwards-up)
+  (keymap-set org-mode-map "<end>" (lambda () (interactive) (org-end-of-subtree)))
+  ;; Link movement
+  (keymap-set org-mode-map "M-n" #'org-next-link)
+  (keymap-set org-mode-map "M-p" #'org-previous-link))
+
+(keymap-global-set "C-x ," (lambda() (interactive)(find-file user-init-file)))
+
+(keymap-global-set "M-o" #'ace-window)
+(keymap-global-set "M-i" #'iedit-mode) ; When in iedit-mode: C-' | region M-i
+(keymap-global-set "C-;" #'comment-line)
+(keymap-global-set "C-c s" #'my/separate-headings)
+(keymap-global-set "M-\\" #'my/kill-whitespace)
+(keymap-global-set "C-c d" #'my/browse-file-directory)
+
+(keymap-global-set "C-S-n" (lambda() (interactive)(next-line 10)))
+(keymap-global-set "C-S-p" (lambda() (interactive)(previous-line 10)))
+
+(keymap-global-set "C-c b" #'my/add-outer-box)
+(keymap-global-set "C-c m l" #'display-line-numbers-mode)
+(keymap-global-set "C-c m w" #'whitespace-mode)
 
 
 ;;; Org
@@ -134,7 +133,7 @@
 (add-hook 'org-mode-hook #'org-bullets-mode)
 (add-hook 'org-babel-after-execute-hook #'org-redisplay-inline-images)
 
-                                        ; Faces
+;; Faces
 (set-face-attribute 'org-ellipsis nil :underline nil)
 (set-face-attribute 'org-drawer nil :foreground "LightSkyBlue" :height 0.8)
 (set-face-attribute 'org-document-title nil :height 1.2)
@@ -152,7 +151,7 @@
 (setq org-bullets-bullet-list '("▣" "▶" "◉" "▪" "▸" "◦"))
 (setq org-pretty-entities nil)
 
-                                        ; Variables
+;; Variables
 (setq org-startup-folded 'nofold)
 (setq org-cycle-hide-block-startup t)
 (setq org-return-follows-link t)
@@ -205,7 +204,7 @@
         (69 . "dark khaki")))
 (setq org-priority-lowest 69)
 
-                                        ; Functions
+;; Functions
 (setf (cdr (assoc 'file org-link-frame-setup)) 'find-file)
 
 (defun my/org-cycle-hide-blocks (state)
@@ -348,7 +347,8 @@
 
 (org-roam-db-autosync-mode)
 
-;; Projekt "Tagesknoten"
+
+;;; Projekt "Tagesknoten"
 (setq org-roam-dailies-directory "tagesknoten/")
 (setq tagesknoten-dir (f-join org-roam-directory org-roam-dailies-directory))
 (keymap-global-set "C-c n d" org-roam-dailies-map)
@@ -405,7 +405,6 @@
 
 (keymap-global-set "C-c n f" #'my/org-roam-node-find-no-dailies)
 
-
 (defun my/pred-org-roam-dailies (file)
   "Check if the FILE qualifies for inclusion."
   (let ((basename (f-base file)))
@@ -453,6 +452,21 @@
         ;; ...other commands here
         ))
 
+
+;;; Used other features
+
+;; dired  https://www.jamescherti.com/emacs-dired-configuration/
+(setq dired-listing-switches "-lhD")
+(setq dired-kill-when-opening-new-dired-buffer t)
+(setq dired-movement-style 'cycle-files)
+(setq dired-auto-revert-buffer 'dired-directory-changed-p)
+(setq dired-vc-rename-file t)
+(setq dired-deletion-confirmer 'y-or-n-p
+      dired-recursive-deletes 'top
+      dired-clean-confirm-killing-deleted-buffers nil)
+(setq dired-recursive-copies 'always
+      dired-create-destination-dirs 'ask)
+
 ;; PlantUML
 (add-to-list 'org-src-lang-modes '("plantuml" . plantuml))
 (plantuml-set-output-type "svg")
@@ -461,82 +475,6 @@
 (setq plantuml-jar-path (f-join home-dir "plantuml.jar"))
 (setq org-plantuml-jar-path (f-join home-dir "plantuml.jar"))
 (keymap-set org-mode-map "C-c i p" #'my/insert-plantuml-block)
-
-(defun my/insert-checklist-next-line ()
-  "Starts a new line with org checklist"
-  (interactive "*")
-  (end-of-line)
-  (cond
-   ((org-at-heading-p)
-    (org-return)
-    (insert "- [ ] "))
-   ((org-at-item-p)
-    (org-insert-todo-heading 1))))
-
-(defun my/org-backwards-up ()
-  "Go backwards to previous heading, or - if already at heading - upwards."
-  (interactive)
-  (if (org-at-heading-p)
-      (if (bolp)
-          (org-up-heading 1)
-        (beginning-of-line))
-    (org-previous-visible-heading 1)))
-
-(defun my/org-backward-heading ()
-  "Go down to the next item level in list."
-  (interactive)
-  (if (org-at-heading-p)
-      (org-backward-heading-same-level 1)
-    (org-previous-visible-heading 1)))
-
-(defun my/org-down-element ()
-  "Go down a level of heading."
-  (interactive)
-  (let ((level (or (org-current-level) 0)))
-    (org-down-element)
-    (unless (org-at-heading-p)
-      (org-next-visible-heading 1)
-      (when (>= level (or (org-current-level) 0))
-        (org-previous-visible-heading 1)
-        (org-down-element)))))
-
-;; Deactivate stupid agenda cycle keys
-(with-eval-after-load 'org
-  (keymap-set org-mode-map "C-," nil)
-  (keymap-set org-mode-map "C-'" nil)
-  (keymap-set org-mode-map "S-<return>" #'my/insert-checklist-next-line)
-  ;; Heading movement
-
-  (keymap-set org-mode-map "C-<up>" #'org-previous-visible-heading)
-  (keymap-set org-mode-map "C-<down>" #'org-next-visible-heading)
-  (keymap-set org-mode-map "C-M-<up>" #'my/org-backward-heading)
-  (keymap-set org-mode-map "C-M-<down>" #'org-forward-heading-same-level)
-  (keymap-set org-mode-map "C-M-<right>" #'my/org-down-element)
-  (keymap-set org-mode-map "C-M-<left>" #'org-up-element)
-
-  (keymap-set org-mode-map "C-<tab>" #'org-cycle)
-  (keymap-set org-mode-map "<home>" #'my/org-backwards-up)
-  (keymap-set org-mode-map "<end>" (lambda () (interactive) (org-end-of-subtree)))
-  ;; Link movement
-
-  (keymap-set org-mode-map "M-n" #'org-next-link)
-  (keymap-set org-mode-map "M-p" #'org-previous-link))
-
-(keymap-global-set "C-x ," (lambda() (interactive)(find-file user-init-file)))
-
-(keymap-global-set "M-o" #'ace-window)
-(keymap-global-set "M-i" #'iedit-mode) ; When in iedit-mode: C-' | region M-i
-(keymap-global-set "C-;" #'comment-line)
-(keymap-global-set "C-c s" #'my/separate-headings)
-(keymap-global-set "M-\\" #'my/kill-whitespace)
-(keymap-global-set "C-c d" #'my/browse-file-directory)
-
-(keymap-global-set "C-S-n" (lambda() (interactive)(next-line 10)))
-(keymap-global-set "C-S-p" (lambda() (interactive)(previous-line 10)))
-
-(keymap-global-set "C-c b" #'my/add-outer-box)
-(keymap-global-set "C-c m l" #'display-line-numbers-mode)
-(keymap-global-set "C-c m w" #'whitespace-mode)
 
 ;; avy
 (use-package avy
@@ -667,7 +605,49 @@
          (clojure-mode        . paredit-mode)
          (clojure-script-mode . paredit-mode)))
 
-;;; Fancy Cursor Movements
+
+;;; My custom functions
+
+;; org efficiency
+(defun my/insert-checklist-next-line ()
+  "Starts a new line with org checklist"
+  (interactive "*")
+  (end-of-line)
+  (cond
+   ((org-at-heading-p)
+    (org-return)
+    (insert "- [ ] "))
+   ((org-at-item-p)
+    (org-insert-todo-heading 1))))
+
+(defun my/org-backwards-up ()
+  "Go backwards to previous heading, or - if already at heading - upwards."
+  (interactive)
+  (if (org-at-heading-p)
+      (if (bolp)
+          (org-up-heading 1)
+        (beginning-of-line))
+    (org-previous-visible-heading 1)))
+
+(defun my/org-backward-heading ()
+  "Go down to the next item level in list."
+  (interactive)
+  (if (org-at-heading-p)
+      (org-backward-heading-same-level 1)
+    (org-previous-visible-heading 1)))
+
+(defun my/org-down-element ()
+  "Go down a level of heading."
+  (interactive)
+  (let ((level (or (org-current-level) 0)))
+    (org-down-element)
+    (unless (org-at-heading-p)
+      (org-next-visible-heading 1)
+      (when (>= level (or (org-current-level) 0))
+        (org-previous-visible-heading 1)
+        (org-down-element)))))
+
+;; Fancy cursor movements
 (defun my/move-line (n)
   "Move the current line up or down by N lines."
   (interactive "p")
@@ -703,7 +683,30 @@
   (customize-set-value 'duplicate-line-final-position 0)
   (duplicate-line n))
 
-;;; Custom functions
+;; editing
+(defun my/trailing-whitespace-handling ()
+  "Ensure empty line at end of buffer"
+  (interactive)
+  (save-mark-and-excursion
+    (save-window-excursion
+      (save-restriction
+        (save-match-data
+          (delete-trailing-whitespace)
+          (end-of-buffer)
+          (if (eq ?\n (char-before))
+              (progn
+                (backward-char)
+                (unless (eq ?\n (char-before))
+                  (insert-char ?\n)))
+            (insert-char ?\n 2)))))))
+
+(defun my/write-file-hook ()
+  "Personal hook for writing files"
+  (interactive)
+  (when (and (buffer-file-name) (org-roam-dailies--daily-note-p))
+    (my/separate-headings))
+  (my/trailing-whitespace-handling))
+
 (defun my/separate-headings ()
   "Add a separator line between all org-headings"
   (interactive "*")
@@ -775,7 +778,7 @@
             (goto-char (+ end 1))
             (insert "]")))))))
 
-;;; Programming
+;; Programming
 (defun my/code-executor ()
   "Compile & Execute the currently open source code buffer"
   (interactive)
@@ -794,7 +797,7 @@
   (interactive "P")
   (message "%s" arg))
 
-;;; git
+;; git
 (defun my/magit-full-commit ()
   "Stage all tracked and untracked files"
   (interactive)
@@ -814,12 +817,10 @@
 	(directory-files dir t)))
 
 
-;;; Startup functions (cannot use global variables)
+;;; Startup (cannot use global variables)
 (defun my/orghirn-fn (switch)
   (desktop-read "~/.emacs.d"))
 
 ;; CLI parsing
 (add-to-list 'command-switch-alist '("-orghirn" . my/orghirn-fn))
-
-;; ZUTUN
 
