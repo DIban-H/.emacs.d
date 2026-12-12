@@ -55,6 +55,7 @@
 ;;; Global settings
 (prefer-coding-system 'utf-8)
 (set-default-coding-systems 'utf-8)
+(setq default-input-method 'latin-alt-postfix)
 (setq-default indent-tabs-mode nil)
 (setq confirm-kill-emacs 'y-or-n-p)
 
@@ -70,8 +71,8 @@
     ;; (keymap-set map "M-s-<up>" #'my/move-line-up)
     ;; (keymap-set map "M-s-<down>" #'my/move-line-down)
 					; Zeilenmanipulation
-    (keymap-set map "C-S-<up>" #'my/duplicate-line-up)
-    (keymap-set map "C-S-<down>" #'my/duplicate-line-down)
+    (keymap-set map "C-S-<up>" #'my/duplicate-line-down)
+    (keymap-set map "C-S-<down>" #'my/duplicate-line-up)
     (keymap-set map "M-k" #'kill-whole-line)
 					; Umlaute
     (keymap-set map "M-;"  (lambda() (interactive) (insert "ö")))
@@ -110,20 +111,29 @@
   (keymap-set org-mode-map "M-n" #'org-next-link)
   (keymap-set org-mode-map "M-p" #'org-previous-link))
 
+;; Open Config File
 (keymap-global-set "C-x ," (lambda() (interactive)(find-file user-init-file)))
 
-(keymap-global-set "M-i" #'iedit-mode) ; When in iedit-mode: C-' | region M-i
-(keymap-global-set "C-;" #'comment-line)
-(keymap-global-set "C-c s" #'my/separate-headings)
-(keymap-global-set "M-\\" #'my/kill-whitespace)
-(keymap-global-set "C-c d" #'my/browse-file-directory)
-
+;; Movement
 (keymap-global-set "C-S-n" (lambda() (interactive)(next-line 10)))
 (keymap-global-set "C-S-p" (lambda() (interactive)(previous-line 10)))
 
+;; Editing
+(keymap-global-set "M-i" #'iedit-mode) ; When in iedit-mode: C-' | region M-i
 (keymap-global-set "C-c b" #'my/add-outer-box)
+(keymap-global-set "M-\\" #'my/kill-whitespace)
+(keymap-global-set "C-;" #'comment-line)
+
+;; Special operations
+(keymap-global-set "C-c s" #'my/separate-headings)
+(keymap-global-set "C-c d" #'my/browse-file-directory)
+(keymap-global-set "C-c e" #'ediff-current-file)
+
+;; Dynamic Modes
 (keymap-global-set "C-c m l" #'display-line-numbers-mode)
 (keymap-global-set "C-c m w" #'whitespace-mode)
+(keymap-global-set "C-c m h" #'hl-line-mode)
+(keymap-global-set "C-c m d" #'highlight-changes-mode)
 
 
 ;;; Org
@@ -460,15 +470,28 @@
         ))
 
 
-;;; Used other features
+;;; Used other features/packages
+
+;; ediff
+(defvar my/ediff-last-winconfig nil)
+
+(defun my/store-pre-ediff-winconfig ()
+  (setq my/ediff-last-winconfig (current-window-configuration)))
+
+(defun my/restore-pre-ediff-winconfig ()
+  (when (window-configuration-p my/ediff-last-winconfig)
+    (set-window-configuration my/ediff-last-winconfig)
+    (setq my/ediff-last-winconfig nil)))
+
+(add-hook 'ediff-before-setup-hook #'my/store-pre-ediff-winconfig)
+(add-hook 'ediff-quit-hook #'my/restore-pre-ediff-winconfig)
 
 ;; ace-window
 (use-package ace-window
   :ensure t
-  :bind (("M-o" . ace-window))
-  :config
-  ;; Keep selection within the current frame
-  (setq aw-scope 'frame))
+  :custom
+  (aw-scope 'global)
+  :bind (("M-o" . ace-window)))
 
 ;; dired  https://www.jamescherti.com/emacs-dired-configuration/
 (setq dired-listing-switches "-lhD")
@@ -504,8 +527,8 @@
 (keymap-global-set "C->" 'mc/mark-next-like-this)
 (keymap-global-set "C-<" 'mc/mark-previous-like-this)
 
-;; Minad/Iceberg stack https://lambdaland.org/posts/2024-05-30_top_emacs_packages/
-;; Vertico + Consult + Orderless + Marginalia + Corfu + Cape + Embark
+;; VOMEC stack https://lambdaland.org/posts/2024-05-30_top_emacs_packages/
+;; Vertico + Orderless + Marginalia + Embark + Consult + Corfu + Cape
 
 ;; Vertico
 (use-package vertico
