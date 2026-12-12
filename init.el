@@ -1,4 +1,5 @@
 ;; -*- lexical-binding: t; -*-
+;; (add-file-local-variable-prop-line 'lexical-binding t)
 
 ;;; Directory definitions
 (require 'f)
@@ -104,7 +105,6 @@
 
 (keymap-global-set "C-x ," (lambda() (interactive)(find-file user-init-file)))
 
-(keymap-global-set "M-o" #'ace-window)
 (keymap-global-set "M-i" #'iedit-mode) ; When in iedit-mode: C-' | region M-i
 (keymap-global-set "C-;" #'comment-line)
 (keymap-global-set "C-c s" #'my/separate-headings)
@@ -454,6 +454,14 @@
 
 
 ;;; Used other features
+
+;; ace-window
+(use-package ace-window
+  :ensure t
+  :bind (("M-o" . ace-window))
+  :config
+  ;; Keep selection within the current frame
+  (setq aw-scope 'frame))
 
 ;; dired  https://www.jamescherti.com/emacs-dired-configuration/
 (setq dired-listing-switches "-lhD")
