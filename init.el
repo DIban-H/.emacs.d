@@ -31,12 +31,19 @@
 (require 'multiple-cursors)
 (require 'plantuml-mode)
 
+;;; multi-system handling
+(defmacro system-dependent (gnulinux windows)
+  "Run code depending on system-type."
+  `(cond
+    ((eq system-type 'gnu/linux) ,gnulinux)
+    ((eq system-type 'windows-nt) ,windows)))
+
 ;;; Apperance
 ;; (dolist (font (x-list-fonts "*"))
 ;;   (insert (format "%s\n" font)))
-(cond
- ((eq system-type 'windows-nt) (set-frame-font "Cousine 11" nil t))
- ((eq system-type 'gnu/linux)  (set-frame-font "-GOOG-Cousine-regular-normal-normal-*-19-*-*-*-m-0-iso10646-1" nil t)))
+(system-dependent
+ (set-frame-font "-GOOG-Cousine-regular-normal-normal-*-19-*-*-*-m-0-iso10646-1" nil t)
+ (set-frame-font "Cousine 11" nil t))
 (add-hook 'text-mode-hook 'visual-line-mode)
 (global-yascroll-bar-mode 1)
 
@@ -292,9 +299,9 @@
     (mkdir assets-rel-dir))
   (let* ((filename (f-join assets-rel-dir (concat  identifier ".png")))
 	 (command-line
-          (cond
-           ((eq system-type 'gnu/linux) (concat "xclip -selection clipboard -t image/png -o > \"" filename "\""))
-           ((eq system-type 'windows-nt) "TODO"))))
+          (system-dependent
+            (concat "xclip -selection clipboard -t image/png -o > \"" filename "\"")
+            "TODO")))
     (message command-line)
     (shell-command command-line)
     (insert (concat "#+NAME: fig:" identifier))
