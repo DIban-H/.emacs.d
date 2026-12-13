@@ -490,8 +490,11 @@
 (use-package ace-window
   :ensure t
   :custom
-  (aw-scope 'global)
-  :bind (("M-o" . ace-window)))
+  (aw-scope 'visible)
+  :bind
+  (("M-o" . ace-window))
+  :config
+  (ace-window-display-mode))
 
 ;; dired  https://www.jamescherti.com/emacs-dired-configuration/
 (setq dired-listing-switches "-lhD")
