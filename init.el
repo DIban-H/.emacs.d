@@ -149,6 +149,20 @@
 (add-hook 'org-mode-hook #'org-bullets-mode)
 (add-hook 'org-babel-after-execute-hook #'org-redisplay-inline-images)
 
+(setq prettify-symbols-unprettify-at-point 'nil)
+(defun my/org-prettify-keywords ()
+  (setq-local prettify-symbols-alist
+              '(("#+title:"      . "§")
+                ("#+author:"     . "©")
+
+                ("#+name:"       . "†")
+
+                ("#+begin_src"   . "»")
+                ("#+end_src"     . "«")
+                ("#+RESULTS:"    . "⇒")))
+  (prettify-symbols-mode 1))
+(add-hook 'org-mode-hook #'my/org-prettify-keywords)
+
 ;; Faces
 (set-face-attribute 'org-ellipsis nil :underline nil)
 (set-face-attribute 'org-drawer nil :foreground "LightSkyBlue" :height 0.8)
@@ -313,7 +327,7 @@
             "TODO")))
     (message command-line)
     (shell-command command-line)
-    (insert (concat "#+NAME: fig:" identifier))
+    (insert (concat "#+name: fig:" identifier))
     (newline)
     (insert (concat "[[file:" filename "]]"))))
 
@@ -345,6 +359,7 @@
 (keymap-set org-mode-map "C-c 6" (lambda () (interactive) (mark-whole-buffer) (org-sort-entries nil ?o nil nil nil nil)))
 (keymap-global-set "<f9>" (lambda () (interactive) (org-roam-node-open (org-roam-node-from-title-or-alias "Hirn"))))
 
+
 ;; org-roam
 (setq org-roam-directory orghirn-dir)
 (setq org-roam-completion-everywhere t)
@@ -782,7 +797,7 @@
   "Insert a prefilled plantuml code block"
   (interactive "sInsert planuml block with name: ")
   (insert (replace-regexp-in-string "%s" x "\
-#+NAME: %s
+#+name: %s
 #+begin_src plantuml :file %s.svg
   @startuml
   !theme crt-amber
