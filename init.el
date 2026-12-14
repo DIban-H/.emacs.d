@@ -494,7 +494,7 @@
   (("M-o" . ace-window)))
 
 ;; dired  https://www.jamescherti.com/emacs-dired-configuration/
-(setq dired-listing-switches "-lhD")
+(setq dired-listing-switches "-alhD")
 (setq dired-kill-when-opening-new-dired-buffer t)
 (setq dired-movement-style 'cycle-files)
 (setq dired-auto-revert-buffer 'dired-directory-changed-p)
