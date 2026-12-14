@@ -163,7 +163,7 @@
                  ("#+name:"       . "†")
                  ("#+begin_src"   . "»")
                  ("#+end_src"     . "«")
-                 ("#+results:"    . "→"))))
+                 ("#+results:"    . "⇒"))))
   (prettify-symbols-mode 1))
 (add-hook 'org-mode-hook #'my/org-prettify-keywords)
 
