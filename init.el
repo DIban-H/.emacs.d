@@ -147,19 +147,23 @@
 (add-hook 'org-mode-hook #'org-appear-mode)
 (add-hook 'org-mode-hook #'org-indent-mode)
 (add-hook 'org-mode-hook #'org-bullets-mode)
-(add-hook 'org-babel-after-execute-hook #'org-redisplay-inline-images)
+;; (add-hook 'org-babel-after-execute-hook #'org-redisplay-inline-images)
 
 (setq prettify-symbols-unprettify-at-point 'nil)
+(defun my/case-insensitive-alist (alist)
+  (append alist (mapcar (lambda (elem)
+                          (cons (s-upcase (car elem)) (cdr elem)))
+                        alist)))
 (defun my/org-prettify-keywords ()
   (setq-local prettify-symbols-alist
-              '(("#+title:"      . "§")
-                ("#+author:"     . "©")
-
-                ("#+name:"       . "†")
-
-                ("#+begin_src"   . "»")
-                ("#+end_src"     . "«")
-                ("#+RESULTS:"    . "⇒")))
+              (my/case-insensitive-alist
+               '(("#+title:"      . "§")
+                 ("#+author:"     . "©")
+                 ("#+date:"       . "æ")
+                 ("#+name:"       . "†")
+                 ("#+begin_src"   . "»")
+                 ("#+end_src"     . "«")
+                 ("#+results:"    . "→"))))
   (prettify-symbols-mode 1))
 (add-hook 'org-mode-hook #'my/org-prettify-keywords)
 
@@ -201,7 +205,7 @@
 
 (with-eval-after-load 'org
   (org-babel-do-load-languages 'org-babel-load-languages
-                               '((emacs-lisp . t) (C . t) (plantuml . t))))
+                               '((emacs-lisp . t) (C . t) (plantuml . t) (shell . t))))
 (setq org-confirm-babel-evaluate nil)
 (setq org-src-fontify-natively t
       org-src-tab-acts-natively t
