@@ -26,7 +26,6 @@
 (require 'iedit)
 (require 'wgrep)
 (require 'simpleclip)
-(require 'ace-window)
 (require 'yascroll)
 (require 'multiple-cursors)
 (require 'plantuml-mode)
@@ -492,9 +491,7 @@
   :custom
   (aw-scope 'visible)
   :bind
-  (("M-o" . ace-window))
-  :config
-  (ace-window-display-mode))
+  (("M-o" . ace-window)))
 
 ;; dired  https://www.jamescherti.com/emacs-dired-configuration/
 (setq dired-listing-switches "-lhD")
