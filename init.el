@@ -178,6 +178,8 @@
 (set-face-attribute 'org-level-5 nil :foreground "honeydew2")
 (set-face-attribute 'org-level-6 nil :foreground "LavenderBlush2")
 (set-face-attribute 'org-block nil :background "gray21")
+(set-face-attribute 'org-code nil :foreground "GhostWhite" :box nil)
+(set-face-attribute 'org-verbatim nil :foreground "gainsboro" :box t)
 
 (setq org-hide-emphasis-markers t)
 (setq org-ellipsis (format " %c" 9660))
