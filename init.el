@@ -362,8 +362,19 @@
 (keymap-set org-mode-map "<f5>" #'my/org-toggle-blocks)
 (keymap-set org-mode-map "<f6>" #'my/org-toggle-inline-images)
 
-(keymap-set org-mode-map "C-c 6" (lambda () (interactive) (mark-whole-buffer) (org-sort-entries nil ?o nil nil nil nil)))
-(keymap-global-set "<f9>" (lambda () (interactive) (org-roam-node-open (org-roam-node-from-title-or-alias "Hirn"))))
+(defun my/org-sort-headings ()
+  "Sort headings in current buffer by TODO state."
+  (interactive)
+  (mark-whole-buffer)
+  (org-sort-entries nil ?o nil nil nil nil))
+
+(keymap-set org-mode-map "C-c 6" #'my/org-sort-headings)
+
+(defun my/org-roam-open (title)
+  "Open the org-roam node specified by TITLE."
+  (org-roam-node-open (org-roam-node-from-title-or-alias title)))
+
+(keymap-global-set "<f9>" (lambda () (interactive) (my/org-roam-open "Hirn")))
 
 
 ;; org-roam
@@ -763,7 +774,8 @@
   "Personal hook for writing files"
   (interactive)
   (when (and (buffer-file-name) (org-roam-dailies--daily-note-p))
-    (my/separate-headings))
+    (my/separate-headings)
+    (my/org-sort-headings))
   (my/trailing-whitespace-handling))
 
 (defun my/separate-headings ()
