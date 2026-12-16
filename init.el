@@ -248,7 +248,7 @@
   (when (derived-mode-p 'org-mode)
     (org-fold-hide-block-all)))
 (add-hook 'org-cycle-hook #'org-cycle-hide-drawers)
-(add-hook 'org-cycle-hook #'my/org-cycle-hide-blocks)
+;; (add-hook 'org-cycle-hook #'my/org-cycle-hide-blocks)
 
 (defun my/at-org-link ()
   "Determines if point is at an org link."
@@ -366,7 +366,8 @@
   "Sort headings in current buffer by TODO state."
   (interactive)
   (mark-whole-buffer)
-  (org-sort-entries nil ?o nil nil nil nil))
+  (org-sort-entries nil ?o nil nil nil nil)
+  (save-buffer))
 
 (keymap-set org-mode-map "C-c 6" #'my/org-sort-headings)
 
@@ -774,24 +775,24 @@
   "Personal hook for writing files"
   (interactive)
   (when (and (buffer-file-name) (org-roam-dailies--daily-note-p))
-    (my/separate-headings)
-    (my/org-sort-headings))
+    (my/separate-headings))
   (my/trailing-whitespace-handling))
 
 (defun my/separate-headings ()
   "Add a separator line between all org-headings"
   (interactive "*")
   (save-mark-and-excursion
-    (org-map-entries (lambda ()
-		       (cond
-			((and  (char-equal (char-before) ?\n)
-			       (char-equal (char-before (- (point) 1)) ?\n))
-			 nil)
-			('t
-			 (insert-char ?\n)))
-		       (org-next-visible-heading 1)
-		       (setq org-map-continue-from (point)))
-		     t nil)))
+    (org-map-entries
+     (lambda ()
+       (cond
+	((and  (char-equal (char-before) ?\n)
+	       (char-equal (char-before (- (point) 1)) ?\n))
+	 nil)
+	('t
+	 (insert-char ?\n)))
+       (org-next-visible-heading 1)
+       (setq org-map-continue-from (point)))
+     t nil)))
 
 (defun my/kill-whitespace ()
   "Kill the whitespace between two non-whitespace characters"
