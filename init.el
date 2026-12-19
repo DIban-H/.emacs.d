@@ -42,7 +42,7 @@
 ;;   (insert (format "%s\n" font)))
 (system-dependent
  (set-frame-font "-GOOG-Cousine-regular-normal-normal-*-19-*-*-*-m-0-iso10646-1" nil t)
- (set-frame-font "Cousine 14" nil t))
+ (set-frame-font "Cousine 11" nil t))
 (add-hook 'text-mode-hook 'visual-line-mode)
 (global-yascroll-bar-mode 1)
 
