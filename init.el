@@ -1,26 +1,26 @@
 ;; -*- lexical-binding: t; -*-
 ;; (add-file-local-variable-prop-line 'lexical-binding t)
 
-;;; Directory definitions
-(require 'f)
-(setq home-dir (f-full "~"))
-(setq emacs-dir (f-join home-dir ".emacs.d"))
-(setq custom-file (f-join emacs-dir "custom.el"))
-(load custom-file)
-(setq backup-directory-alist `(("." . ,(f-join emacs-dir ".saves"))))
-
-(setq orghirn-dir (f-join home-dir "orghirn"))
-(if (not (f-directory? orghirn-dir))
-    (mkdir orghirn-dir))
-
-(setq assets-rel-dir "./assets/")
-
 ;;; Package wonderland
 (require 'package)
 (add-to-list 'package-archives '("melpa" . "https://melpa.org/packages/") t)
 (package-initialize)
 ;; (package-install-selected-packages)
 ;; (package-upgrade-all)
+
+;;; Directory definitions
+(require 'f)
+(defvar my/home-dir (f-full "~") "My home directory")
+(defvar my/emacs-dir (f-join my/home-dir ".emacs.d") "My Emacs dot-directory")
+(setq custom-file (f-join my/emacs-dir "custom.el"))
+(load custom-file)
+(setq backup-directory-alist `(("." . ,(f-join my/emacs-dir ".saves"))))
+
+(defvar my/orghirn-dir (f-join my/home-dir "orghirn") "My orghirn directory")
+(if (not (f-directory? my/orghirn-dir))
+    (mkdir my/orghirn-dir))
+
+(defvar my/assets-rel-dir "./assets/" "My assets directory")
 
 ;;; Required features
 (require 'iedit)
@@ -297,7 +297,7 @@
 (org-link-set-parameters "alm"
                          :follow (lambda (label) (browse-url (concat "alm:" label))))
 
-(setq org-default-notes-file (f-join orghirn-dir "notes.org"))
+(setq org-default-notes-file (f-join my/orghirn-dir "notes.org"))
 (setq org-capture-templates
       '(("t" "Todo" entry (file+headline org-default-notes-file "Schnellnotizen")
          "* TODO %?\n  %U\n  %a")))
@@ -324,9 +324,9 @@
 
 (defun my/clipboard-insert-picture (identifier)
   (interactive "sIdentifier: ")
-  (if (not (f-directory? assets-rel-dir))
-    (mkdir assets-rel-dir))
-  (let* ((filename (f-join assets-rel-dir (concat  identifier ".png")))
+  (if (not (f-directory? my/assets-rel-dir))
+    (mkdir my/assets-rel-dir))
+  (let* ((filename (f-join my/assets-rel-dir (concat  identifier ".png")))
 	 (command-line
           (system-dependent
             (concat "xclip -selection clipboard -t image/png -o > \"" filename "\"")
@@ -379,7 +379,7 @@
 
 
 ;; org-roam
-(setq org-roam-directory orghirn-dir)
+(setq org-roam-directory my/orghirn-dir)
 (setq org-roam-completion-everywhere t)
 
 (setq org-roam-capture-templates
@@ -483,7 +483,7 @@
     (delq nil
           (mapcar #'my/pred-org-roam-dailies (directory-files dir t "\\.org\\'")))))
 
-(setq org-agenda-files (cons orghirn-dir (my/filter-org-roam-dailies tagesknoten-dir "2026-02-04")))
+(setq org-agenda-files (cons my/orghirn-dir (my/filter-org-roam-dailies tagesknoten-dir "2026-02-04")))
 (keymap-global-set "C-c a" #'org-agenda)
 
 (setq org-agenda-prefix-format
@@ -543,8 +543,8 @@
 (plantuml-set-output-type "svg")
 
 (setq plantuml-default-exec-mode 'jar)
-(setq plantuml-jar-path (f-join home-dir "plantuml.jar"))
-(setq org-plantuml-jar-path (f-join home-dir "plantuml.jar"))
+(setq plantuml-jar-path (f-join my/home-dir "plantuml.jar"))
+(setq org-plantuml-jar-path (f-join my/home-dir "plantuml.jar"))
 (keymap-set org-mode-map "C-c i p" #'my/insert-plantuml-block)
 
 ;; avy
