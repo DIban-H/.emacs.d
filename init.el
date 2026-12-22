@@ -231,7 +231,7 @@
 (setq org-tags-column -100)
 (setq org-auto-align-tags t)
 
-(setq org-priority-default 69)
+(setq org-priority-default 65)
 (setq org-priority-faces
       '((65 . "red")
         (66 . "dark orange")
