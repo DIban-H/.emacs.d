@@ -214,7 +214,7 @@
       org-edit-src-content-indentation 1)
 
 (setq org-todo-keywords
-      '((sequence "TODO(t)" "|" "DONE(d)")
+      '((sequence "TODO(t)" "|" "DONE(d)" "RJCT(r)")
         (sequence "OPEN(o)" "WAIT(z)" "WORK(w)" "VIEW(v)" "|" "FNSH(f)")))
 (setq org-todo-keyword-faces
       '(("INFO" . "lavender blush")
